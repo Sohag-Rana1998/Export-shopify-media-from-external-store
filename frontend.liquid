@@ -1,0 +1,1183 @@
+{% if customer and customer.tags contains 'approved_staff' %}
+
+<style>
+/* Your existing CSS - keeping all of it as it's well done */
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; }
+.container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header1 { background: #2c5aa0; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+.loading { text-align: center; padding: 40px; }
+.error { background: #fee; border: 1px solid #fcc; color: #c33; padding: 15px; border-radius: 4px; margin: 15px 0; }
+.success { background: #efe; border: 1px solid #cfc; color: #363; padding: 15px; border-radius: 4px; margin: 15px 0; }
+
+.container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header1 { background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%); color: white; padding: 30px; border-radius: 8px 8px 0 0; text-align: center; }
+.header1 h1 { margin: 0 0 10px 0; font-size: 2.5em; font-weight: 300; }
+.content { padding: 30px; }
+.search-section, .export-section, .manage-section { margin-bottom: 40px; padding: 25px; border: 1px solid #e1e5e9; border-radius: 8px; background: #fafbfc; }
+.search-section h2, .export-section h2, .manage-section h2 { color: #2c5aa0; margin-top: 0; border-bottom: 2px solid #e1e5e9; padding-bottom: 10px; }
+.search-form, .export-form { display: flex; gap: 15px; margin-bottom: 25px; align-items: center; }
+.search-form input, .export-form input { flex: 1; padding: 12px 16px; border: 2px solid #e1e5e9; border-radius: 6px; font-size: 16px; transition: border-color 0.3s ease; }
+.search-form input:focus, .export-form input:focus { outline: none; border-color: #2c5aa0; box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1); }
+.btn { padding: 12px 24px; border: none; border-radius: 6px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; text-align: center; }
+.btn-primary { background: #2c5aa0; color: white; }
+.btn-primary:hover { background: #1e3a8a; transform: translateY(-1px); }
+.btn-success { background: #059669; color: white; }
+.btn-success:hover { background: #047857; transform: translateY(-1px); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; transform: translateY(-1px); }
+.btn-secondary { background: #6b7280; color: white; }
+.btn-secondary:hover { background: #4b5563; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
+.media-item { border: 2px solid #e1e5e9; border-radius: 8px; overflow: hidden; background: white; transition: all 0.3s ease; cursor: pointer; position: relative; }
+.media-item:hover { border-color: #2c5aa0; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.media-item.selected { border-color: #059669; background: #f0fdf4; }
+.media-item img, .media-item video { width: 100%; height: 150px; object-fit: cover; display: block; }
+.media-item-info { padding: 12px; }
+.media-item-type { font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+.media-item-url { font-size: 11px; color: #9ca3af; word-break: break-all; line-height: 1.3; }
+.search-results { max-height: 400px; overflow-y: auto; border: 1px solid #e1e5e9; border-radius: 6px; background: white; }
+.product-item { padding: 15px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background-color 0.2s ease; display: flex; align-items: center; gap: 15px; }
+.product-item:hover { background: #f9fafb; }
+.product-item:last-child { border-bottom: none; }
+.product-item.selected { background: #eff6ff; border-left: 4px solid #2c5aa0; }
+.product-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e1e5e9; }
+.product-item-info h4 { margin: 0 0 5px 0; color: #1f2937; font-size: 16px; }
+.product-item-info p { margin: 0; color: #6b7280; font-size: 14px; }
+.product-media-count { background: #2c5aa0; color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-left: auto; }
+.url-inputs { margin: 20px 0; }
+.url-input-group { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+.url-input-group input { flex: 1; padding: 10px 12px; border: 1px solid #e1e5e9; border-radius: 4px; font-size: 14px; }
+.url-input-group .btn-remove { background: #dc2626; color: white; border: none; padding: 10px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.url-input-group .btn-remove:hover { background: #b91c1c; }
+.variant-inputs { margin: 20px 0; }
+.variant-input-group { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; padding: 15px; border: 1px solid #e1e5e9; border-radius: 6px; background: white; }
+.variant-input-group label { min-width: 150px; font-weight: 500; color: #374151; }
+.variant-input-group input { flex: 1; padding: 8px 12px; border: 1px solid #e1e5e9; border-radius: 4px; font-size: 14px; }
+.media-actions { margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.media-item-actions { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity 0.3s ease; }
+.media-item:hover .media-item-actions { opacity: 1; }
+.media-item-actions button { background: rgba(220, 38, 38, 0.9); color: white; border: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.media-item-actions button:hover { background: rgba(185, 28, 28, 0.9); }
+.loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+.loading-spinner { background: white; padding: 30px; border-radius: 8px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.spinner { width: 40px; height: 40px; border: 4px solid #f3f4f6; border-top: 4px solid #2c5aa0; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.notifications { position: fixed; top: 20px; right: 20px; z-index: 1001; max-width: 400px; }
+.notification { padding: 15px 20px; margin-bottom: 10px; border-radius: 6px; color: white; font-weight: 500; box-shadow: 0 4px 15px rgba(0,0,0,0.2); animation: slideIn 0.3s ease; position: relative; cursor: pointer; }
+.notification.success { background: #059669; }
+.notification.error { background: #dc2626; }
+.notification.info { background: #2563eb; }
+.notification.warning { background: #d97706; }
+.notification .close-btn { position: absolute; top: 5px; right: 10px; background: none; border: none; color: white; font-size: 18px; cursor: pointer; opacity: 0.7; }
+.notification .close-btn:hover { opacity: 1; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* Additional styles for configuration */
+.config-section {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.config-section h3 {
+    margin: 0 0 10px 0;
+    color: #856404;
+}
+
+.config-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-indicator.connected {
+    background: #28a745;
+}
+
+.status-indicator.disconnected {
+    background: #dc3545;
+}
+
+.retry-btn {
+    background: #ffc107;
+    color: #212529;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 10px;
+}
+
+.retry-btn:hover {
+    background: #e0a800;
+}
+
+@media (max-width: 768px) { 
+    .container { margin: 10px; border-radius: 0; } 
+    .content { padding: 20px; } 
+    .search-form, .export-form { flex-direction: column; align-items: stretch; } 
+    .media-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; } 
+    .variant-input-group { flex-direction: column; align-items: stretch; } 
+    .variant-input-group label { min-width: auto; margin-bottom: 5px; } 
+    .notifications { left: 10px; right: 10px; max-width: none; } 
+}
+
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.mt-20 { margin-top: 20px; }
+.mb-20 { margin-bottom: 20px; }
+.p-20 { padding: 20px; }
+.border-dashed { border: 2px dashed #e1e5e9; border-radius: 6px; padding: 40px; text-align: center; color: #6b7280; background: #fafbfc; }
+.empty-state { text-align: center; padding: 60px 20px; color: #6b7280; }
+.empty-state h3 { margin: 0 0 10px 0; color: #374151; }
+.empty-state p { margin: 0; font-size: 14px; }
+</style>
+
+<div>
+    <div class="container">
+        <div class="header1">
+            <h1>🎨 Media Manager</h1>
+            <p>Export media from external store to main store products</p>
+        </div>
+
+        <div class="content">
+            <!-- Configuration Section -->
+            <section class="config-section">
+                <h3>⚙️ API Configuration</h3>
+                <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 10px;">
+                    <span class="status-indicator" id="connectionStatus"></span>
+                    <span id="connectionText">Checking connection...</span>
+                    <button id="testConnectionBtn" class="retry-btn">Test Connection</button>
+                </div>
+                <input type="url" id="apiBaseUrl" class="config-input" placeholder="API Base URL (e.g., https://your-api.vercel.app/api)" />
+                <input type="password" id="apiKey" class="config-input" placeholder="API Secret Key" />
+                <button id="saveConfigBtn" class="btn btn-secondary">Save Configuration</button>
+            </section>
+
+            <!-- Step 1: Search External Store Products -->
+            <section class="search-section">
+                <h2>Step 1: Search External Store Products</h2>
+                <div class="search-form">
+                    <input type="text" id="searchInput" placeholder="Search products in external store..." />
+                    <button id="searchBtn" class="btn btn-primary">Search</button>
+                </div>
+                <div id="searchResults" class="search-results"></div>
+            </section>
+
+            <!-- Step 2: Export Media -->
+            <section class="export-section" style="display: none;">
+                <h2>Step 2: Export Media to Main Store</h2>
+                <div class="selected-product-info">
+                    <h3 id="selectedProductTitle"></h3>
+                    <div id="selectedProductMedia" class="media-grid"></div>
+                </div>
+                
+                <div class="export-form">
+                    <label for="productHandle">Main Store Product Handle:</label>
+                    <input type="text" id="productHandle" placeholder="Enter product handle from main store..." />
+                    <button id="exportBtn" class="btn btn-success">Export Media</button>
+                </div>
+            </section>
+
+            <!-- Step 3: Manage Exported Media -->
+            <section class="manage-section" style="display: none;">
+                <h2>Step 3: Manage Exported Media</h2>
+                
+               <!-- Default Product Media Display -->
+    <div class="default-media">
+        <h3>Default Product Images</h3>
+        <div id="defaultMediaGrid" class="media-grid"></div>
+        <div class="media-actions">
+            <button id="deleteAllDefaultBtn" class="btn btn-danger">Delete All Default Images</button>
+        </div>
+    </div>
+    <!-- Current Media Display -->
+    <div class="current-media">
+        <h3>Exported Media URLs (Metafield)</h3>
+        <div id="currentMediaGrid" class="media-grid"></div>
+        <div class="media-actions">
+            <button id="deleteAllMetafieldBtn" class="btn btn-danger">Delete All Metafield Media</button>
+        </div>
+    </div>
+
+                <!-- Thumbnail Management -->
+                <div class="thumbnail-section">
+                    <h3>Thumbnail Images</h3>
+                    <div id="thumbnailInputs" class="url-inputs"></div>
+                    <button id="addThumbnailBtn" class="btn btn-secondary">Add Thumbnail URL</button>
+                    <button id="saveThumbnailsBtn" class="btn btn-primary">Save Thumbnails</button>
+                    <div id="thumbnailPreviews" class="media-grid" style="margin-top: 20px;"></div>
+                </div>
+
+                <!-- Variant Image Management -->
+                <div class="variant-section">
+                    <h3>Variant Images</h3>
+                    <div id="variantInputs" class="variant-inputs"></div>
+                    <button id="saveVariantsBtn" class="btn btn-primary">Save Variant Images</button>
+                    <div id="variantPreviews" class="media-grid" style="margin-top: 20px;"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="notifications"></div>
+
+    <script>
+class MediaManager {
+    constructor() {
+        this.config = this.loadConfig();
+        this.selectedProduct = null;
+        this.selectedMedia = [];
+        this.currentMainStoreProduct = null;
+        this.isConnected = false;
+        
+        this.init();
+    }
+
+    init() {
+        this.bindEvents();
+        this.loadSavedConfig();
+        this.testConnection();
+        this.showNotification('info', 'Media Manager loaded successfully');
+    }
+
+    loadConfig() {
+        const saved = localStorage.getItem('mediaManagerConfig');
+        if (saved) {
+            try {
+                return JSON.parse(saved);
+            } catch (e) {
+                console.warn('Failed to parse saved config');
+            }
+        }
+        
+        return {
+            apiBaseUrl: '',
+            apiKey: '',
+            shopDomain: '{{ shop.myshopify_domain }}'
+        };
+    }
+
+    saveConfig() {
+        try {
+            localStorage.setItem('mediaManagerConfig', JSON.stringify(this.config));
+            return true;
+        } catch (e) {
+            console.error('Failed to save config:', e);
+            return false;
+        }
+    }
+
+    loadSavedConfig() {
+        document.getElementById('apiBaseUrl').value = this.config.apiBaseUrl || '';
+        document.getElementById('apiKey').value = this.config.apiKey || '';
+    }
+
+    updateConfigFromForm() {
+        this.config.apiBaseUrl = document.getElementById('apiBaseUrl').value.trim();
+        this.config.apiKey = document.getElementById('apiKey').value.trim();
+        
+        if (this.config.apiBaseUrl.endsWith('/')) {
+            this.config.apiBaseUrl = this.config.apiBaseUrl.slice(0, -1);
+        }
+    }
+
+    bindEvents() {
+        document.getElementById('saveConfigBtn').addEventListener('click', () => this.saveConfiguration());
+        document.getElementById('testConnectionBtn').addEventListener('click', () => this.testConnection());
+        
+        document.getElementById('searchBtn').addEventListener('click', () => this.searchProducts());
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.searchProducts();
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => this.exportMedia());
+        document.getElementById('addThumbnailBtn').addEventListener('click', () => this.addThumbnailInput());
+        document.getElementById('saveThumbnailsBtn').addEventListener('click', () => this.saveThumbnails());
+        document.getElementById('saveVariantsBtn').addEventListener('click', () => this.saveVariants());
+       document.getElementById('deleteAllDefaultBtn').addEventListener('click', () => this.deleteAllDefaultImages());
+        document.getElementById('deleteAllMetafieldBtn').addEventListener('click', () => this.deleteAllMetafieldMedia());
+    }
+
+    saveConfiguration() {
+        this.updateConfigFromForm();
+        
+        if (!this.config.apiBaseUrl || !this.config.apiKey) {
+            this.showNotification('warning', 'Please enter both API URL and API Key');
+            return;
+        }
+        
+        if (this.saveConfig()) {
+            this.showNotification('success', 'Configuration saved successfully');
+            this.testConnection();
+        } else {
+            this.showNotification('error', 'Failed to save configuration');
+        }
+    }
+
+    async testConnection() {
+        const statusIndicator = document.getElementById('connectionStatus');
+        const statusText = document.getElementById('connectionText');
+        
+        statusIndicator.className = 'status-indicator';
+        statusText.textContent = 'Testing connection...';
+        
+        this.updateConfigFromForm();
+        
+        if (!this.config.apiBaseUrl || !this.config.apiKey) {
+            statusIndicator.classList.add('disconnected');
+            statusText.textContent = 'Please configure API settings';
+            this.isConnected = false;
+            return;
+        }
+
+        try {
+            const response = await this.apiCall('GET', '/health');
+            
+            if (response && response.success) {
+                statusIndicator.classList.add('connected');
+                statusText.textContent = 'Connected to API';
+                this.isConnected = true;
+                this.showNotification('success', 'API connection successful');
+            } else {
+                throw new Error('Invalid response from API');
+            }
+        } catch (error) {
+            console.error('Connection test failed:', error);
+            statusIndicator.classList.add('disconnected');
+            statusText.textContent = 'Connection failed';
+            this.isConnected = false;
+            this.showNotification('error', `Connection failed: ${error.message}`);
+        }
+    }
+
+    async searchProducts() {
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        const query = document.getElementById('searchInput').value.trim();
+        if (!query) {
+            this.showNotification('warning', 'Please enter a search query');
+            return;
+        }
+
+        this.showLoading(true);
+        
+        try {
+            const response = await this.apiCall('GET', `/search-products?query=${encodeURIComponent(query)}`);
+            
+            if (response.success) {
+                this.displaySearchResults(response.products);
+            } else {
+                throw new Error(response.error || 'Search failed');
+            }
+        } catch (error) {
+            console.error('Search error:', error);
+            this.showNotification('error', `Search failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    displaySearchResults(products) {
+        const resultsContainer = document.getElementById('searchResults');
+        
+        if (!products || products.length === 0) {
+            resultsContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>No products found</h3>
+                    <p>Try a different search term</p>
+                </div>
+            `;
+            return;
+        }
+
+        resultsContainer.innerHTML = products.map(product => {
+            const imageUrl = product.image?.src || product.images?.[0]?.src || 'https://placehold.co/60x60';
+            return `
+                <div class="product-item" data-product-id="${product.id}">
+                    <img src="${imageUrl}" alt="${product.title}" onerror="this.src='https://placehold.co/60x60'" />
+                    <div class="product-item-info">
+                        <h4>${product.title}</h4>
+                        <p>ID: ${product.id}</p>
+                    </div>
+                    <div class="product-media-count">${product.media?.length || 0} media</div>
+                </div>
+            `;
+        }).join('');
+
+        resultsContainer.querySelectorAll('.product-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const productId = item.dataset.productId;
+                const product = products.find(p => p.id == productId);
+                this.selectProduct(product);
+            });
+        });
+    }
+
+    selectProduct(product) {
+        document.querySelectorAll('.product-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+        document.querySelector(`[data-product-id="${product.id}"]`).classList.add('selected');
+
+        this.selectedProduct = product;
+        this.selectedMedia = product.media || [];
+
+        document.querySelector('.export-section').style.display = 'block';
+        document.getElementById('selectedProductTitle').textContent = product.title;
+        
+        this.displaySelectedMedia();
+        this.showNotification('success', `Selected: ${product.title}`);
+    }
+
+    displaySelectedMedia() {
+        const mediaContainer = document.getElementById('selectedProductMedia');
+        
+        if (!this.selectedMedia || this.selectedMedia.length === 0) {
+            mediaContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>No media found</h3>
+                    <p>This product has no media files</p>
+                </div>
+            `;
+            return;
+        }
+
+        mediaContainer.innerHTML = this.selectedMedia.map((media, index) => `
+            <div class="media-item" data-media-url="${media.url}" data-media-index="${index}">
+                ${this.renderMediaPreview(media)}
+                <div class="media-item-info">
+                    <div class="media-item-type">${media.type}</div>
+                    <div class="media-item-url">${media.url}</div>
+                </div>
+                <div class="media-item-actions">
+                    <button onclick="mediaManager.copyMediaUrl('${media.url}')" title="Copy URL">📋</button>
+                    <button onclick="mediaManager.removeSelectedMedia(${index})" title="Remove">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderMediaPreview(media) {
+        if (!media.url) {
+            return `
+                <div class="media-placeholder" style="height: 150px; display: flex; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>📄 No URL</span>
+                </div>
+            `;
+        }
+
+        if (media.type === 'VIDEO') {
+            return `
+                <video controls style="width: 100%; height: 150px; object-fit: cover;">
+                    <source src="${media.url}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            `;
+        } else if (media.type === 'IMAGE') {
+            return `<img src="${media.url}" alt="${media.alt || 'Product media'}" style="width: 100%; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="media-placeholder" style="height: 150px; display: none; align-items: center; justify-content: center; background: #f5f5f5;">
+                        <span>🖼️ Image failed to load</span>
+                    </div>`;
+        } else {
+            return `
+                <div class="media-placeholder" style="height: 150px; display: flex; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>📄 ${media.type}</span>
+                </div>
+            `;
+        }
+    }
+
+    copyMediaUrl(url) {
+        navigator.clipboard.writeText(url).then(() => {
+            this.showNotification('success', 'URL copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy URL:', err);
+            this.showNotification('error', 'Failed to copy URL');
+        });
+    }
+
+    removeSelectedMedia(index) {
+        if (confirm('Remove this media from selection?')) {
+            this.selectedMedia.splice(index, 1);
+            this.displaySelectedMedia();
+            this.showNotification('success', 'Media removed from selection');
+        }
+    }
+
+    async exportMedia() {
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        const productHandle = document.getElementById('productHandle').value.trim();
+        
+        if (!productHandle) {
+            this.showNotification('warning', 'Please enter a product handle');
+            return;
+        }
+
+        if (!this.selectedMedia || this.selectedMedia.length === 0) {
+            this.showNotification('warning', 'No media selected to export');
+            return;
+        }
+
+        this.showLoading(true);
+
+        try {
+            const mediaUrls = this.selectedMedia.map(media => media.url);
+            
+            const response = await this.apiCall('POST', '/export-media', {
+                productHandle: productHandle,
+                mediaUrls: mediaUrls
+            });
+
+            if (response.success) {
+                this.currentMainStoreProduct = response.product;
+                this.showManageSection();
+                this.showNotification('success', 'Media exported successfully!');
+            } else {
+                throw new Error(response.error || 'Export failed');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            this.showNotification('error', `Export failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    showManageSection() {
+        document.querySelector('.manage-section').style.display = 'block';
+        this.displayDefaultMedia();
+        this.displayCurrentMedia();
+        this.setupThumbnailInputs();
+        this.setupVariantInputs();
+    }
+
+    displayDefaultMedia() {
+        const mediaContainer = document.getElementById('defaultMediaGrid');
+        
+        if (!this.currentMainStoreProduct || !this.currentMainStoreProduct.images || this.currentMainStoreProduct.images.length === 0) {
+            mediaContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>No default images found</h3>
+                    <p>This product has no default images</p>
+                </div>
+            `;
+            return;
+        }
+
+        const defaultImages = this.currentMainStoreProduct.images;
+
+        mediaContainer.innerHTML = defaultImages.map((image, index) => `
+            <div class="media-item" data-image-id="${image.id}" data-image-index="${index}">
+                <img src="${image.src}" alt="${image.alt || 'Product image'}" style="width: 100%; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="media-placeholder" style="height: 150px; display: none; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>🖼️ Image failed to load</span>
+                </div>
+                <div class="media-item-info">
+                    <div class="media-item-type">DEFAULT IMAGE</div>
+                    <div class="media-item-url">Position: ${image.position || index + 1}</div>
+                </div>
+                <div class="media-item-actions">
+                    <button onclick="mediaManager.copyMediaUrl('${image.src}')" title="Copy URL">📋</button>
+                    <button onclick="mediaManager.deleteDefaultImage('${image.id}')" title="Delete">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async deleteDefaultImage(imageId) {
+        if (!confirm('Are you sure you want to delete this default product image?')) {
+            return;
+        }
+
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        this.showLoading(true);
+
+        try {
+            const response = await this.apiCall('DELETE', '/delete-product-media', {
+                productId: this.currentMainStoreProduct.id,
+                imageId: imageId
+            });
+
+            if (response.success) {
+                this.showNotification('success', 'Default image deleted successfully!');
+                
+                                // Update the current product data with the response
+                this.currentMainStoreProduct = response.product;
+                
+                // Remove the image item from UI immediately
+                const imageItem = document.querySelector(`[data-image-id="${imageId}"]`);
+                if (imageItem) {
+                    imageItem.remove();
+                }
+                
+                // Refresh the default media display
+                this.displayDefaultMedia();
+            } else {
+                throw new Error(response.error || 'Delete failed');
+            }
+        } catch (error) {
+            console.error('Delete default image error:', error);
+            this.showNotification('error', `Delete failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    displayCurrentMedia() {
+        const mediaContainer = document.getElementById('currentMediaGrid');
+        
+        if (!this.currentMainStoreProduct) return;
+
+        const mediaMetafield = this.currentMainStoreProduct.metafields.find(
+            mf => mf.namespace === 'custom' && mf.key === 'media_url'
+        );
+
+        let mediaUrls = [];
+        if (mediaMetafield && mediaMetafield.value) {
+            try {
+                mediaUrls = JSON.parse(mediaMetafield.value);
+                if (!Array.isArray(mediaUrls)) {
+                    mediaUrls = [mediaUrls];
+                }
+            } catch (error) {
+                mediaUrls = [mediaMetafield.value];
+            }
+        }
+
+        if (mediaUrls.length === 0) {
+            mediaContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>No exported media URLs found</h3>
+                    <p>Export some media first</p>
+                </div>
+            `;
+            return;
+        }
+
+        mediaContainer.innerHTML = mediaUrls.map((url, index) => `
+            <div class="media-item" data-media-url="${url}" data-media-index="${index}">
+                ${this.renderMediaFromUrl(url)}
+                <div class="media-item-info">
+                    <div class="media-item-type">EXPORTED ${this.getMediaTypeFromUrl(url)}</div>
+                    <div class="media-item-url">${url}</div>
+                </div>
+                <div class="media-item-actions">
+                    <button onclick="mediaManager.copyMediaUrl('${url}')" title="Copy URL">📋</button>
+                    <button onclick="mediaManager.deleteSingleMedia('${url}')" title="Delete">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderMediaFromUrl(url) {
+        if (!url) {
+            return `
+                <div class="media-placeholder" style="height: 150px; display: flex; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>📄 No URL</span>
+                </div>
+            `;
+        }
+
+        const isVideo = url.includes('.mp4') || url.includes('.mov') || url.includes('.webm') || url.includes('.avi');
+        
+        if (isVideo) {
+            return `
+                <video controls style="width: 100%; height: 150px; object-fit: cover;">
+                    <source src="${url}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            `;
+        } else {
+            return `<img src="${url}" alt="Exported media" style="width: 100%; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="media-placeholder" style="height: 150px; display: none; align-items: center; justify-content: center; background: #f5f5f5;">
+                        <span>🖼️ Image failed to load</span>
+                    </div>`;
+        }
+    }
+
+    getMediaTypeFromUrl(url) {
+        if (url.includes('.mp4') || url.includes('.mov') || url.includes('.webm') || url.includes('.avi')) {
+            return 'VIDEO';
+        }
+        return 'IMAGE';
+    }
+
+    setupThumbnailInputs() {
+        const container = document.getElementById('thumbnailInputs');
+        
+        const thumbnailMetafield = this.currentMainStoreProduct.metafields.find(
+            mf => mf.namespace === 'custom' && mf.key === 'thumbnail_images'
+        );
+
+        let thumbnailUrls = [];
+        if (thumbnailMetafield && thumbnailMetafield.value) {
+            try {
+                thumbnailUrls = JSON.parse(thumbnailMetafield.value);
+                if (!Array.isArray(thumbnailUrls)) {
+                    thumbnailUrls = [thumbnailUrls];
+                }
+            } catch (error) {
+                thumbnailUrls = [];
+            }
+        }
+
+        if (thumbnailUrls.length === 0) {
+            thumbnailUrls = [''];
+        }
+
+        container.innerHTML = thumbnailUrls.map((url, index) => `
+            <div class="url-input-group">
+                <input type="url" placeholder="Enter thumbnail image URL..." value="${url}" oninput="mediaManager.updateThumbnailPreview()" />
+                <button type="button" class="btn-remove" onclick="this.parentElement.remove(); mediaManager.updateThumbnailPreview();">Remove</button>
+            </div>
+        `).join('');
+
+        this.updateThumbnailPreview();
+    }
+
+    addThumbnailInput() {
+        const container = document.getElementById('thumbnailInputs');
+        const newInput = document.createElement('div');
+        newInput.className = 'url-input-group';
+        newInput.innerHTML = `
+            <input type="url" placeholder="Enter thumbnail image URL..." value="" oninput="mediaManager.updateThumbnailPreview()" />
+            <button type="button" class="btn-remove" onclick="this.parentElement.remove(); mediaManager.updateThumbnailPreview();">Remove</button>
+        `;
+        container.appendChild(newInput);
+    }
+
+    updateThumbnailPreview() {
+        const inputs = document.querySelectorAll('#thumbnailInputs input');
+        const previewContainer = document.getElementById('thumbnailPreviews');
+        
+        const urls = Array.from(inputs)
+            .map(input => input.value.trim())
+            .filter(url => url !== '');
+
+        if (urls.length === 0) {
+            previewContainer.innerHTML = '<p style="text-align: center; color: #666;">No thumbnail URLs to preview</p>';
+            return;
+        }
+
+        previewContainer.innerHTML = urls.map((url, index) => `
+            <div class="media-item">
+                <img src="${url}" alt="Thumbnail preview ${index + 1}" style="width: 100%; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="media-placeholder" style="height: 150px; display: none; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>🖼️ Failed to load</span>
+                </div>
+                <div class="media-item-info">
+                    <div class="media-item-type">THUMBNAIL</div>
+                    <div class="media-item-url">${url}</div>
+                </div>
+                <div class="media-item-actions">
+                    <button onclick="mediaManager.copyMediaUrl('${url}')" title="Copy URL">📋</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async saveThumbnails() {
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        const inputs = document.querySelectorAll('#thumbnailInputs input');
+        const thumbnailUrls = Array.from(inputs)
+            .map(input => input.value.trim())
+            .filter(url => url !== '');
+
+        this.showLoading(true);
+
+        try {
+            const response = await this.apiCall('PUT', '/update-thumbnails', {
+                productId: this.currentMainStoreProduct.id,
+                thumbnailUrls: thumbnailUrls
+            });
+
+            if (response.success) {
+                this.showNotification('success', 'Thumbnails saved successfully!');
+            } else {
+                throw new Error(response.error || 'Save failed');
+            }
+        } catch (error) {
+            console.error('Save thumbnails error:', error);
+            this.showNotification('error', `Save failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    setupVariantInputs() {
+        const container = document.getElementById('variantInputs');
+        
+        if (!this.currentMainStoreProduct.variants || this.currentMainStoreProduct.variants.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>No variants found</h3>
+                    <p>This product has no variants</p>
+                </div>
+            `;
+            document.getElementById('variantPreviews').innerHTML = '';
+            return;
+        }
+
+        container.innerHTML = this.currentMainStoreProduct.variants.map(variant => {
+            const variantImageMetafield = variant.metafields.find(
+                mf => mf.namespace === 'custom' && mf.key === 'variant_image'
+            );
+            
+            const currentImageUrl = variantImageMetafield ? variantImageMetafield.value : '';
+
+            return `
+                <div class="variant-input-group">
+                    <label>${variant.title || `Variant ${variant.id}`}</label>
+                    <input type="url" 
+                           placeholder="Enter variant image URL..." 
+                           value="${currentImageUrl}" 
+                           data-variant-id="${variant.id}"
+                           oninput="mediaManager.updateVariantPreview()" />
+                </div>
+            `;
+        }).join('');
+
+        this.updateVariantPreview();
+    }
+
+    updateVariantPreview() {
+        const inputs = document.querySelectorAll('#variantInputs input[data-variant-id]');
+        const previewContainer = document.getElementById('variantPreviews');
+        
+        const variantData = Array.from(inputs)
+            .map(input => ({
+                id: input.dataset.variantId,
+                url: input.value.trim(),
+                label: input.parentElement.querySelector('label').textContent
+            }))
+            .filter(variant => variant.url !== '');
+
+        if (variantData.length === 0) {
+            previewContainer.innerHTML = '<p style="text-align: center; color: #666;">No variant images to preview</p>';
+            return;
+        }
+
+        previewContainer.innerHTML = variantData.map(variant => `
+            <div class="media-item">
+                <img src="${variant.url}" alt="Variant image for ${variant.label}" style="width: 100%; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="media-placeholder" style="height: 150px; display: none; align-items: center; justify-content: center; background: #f5f5f5;">
+                    <span>🖼️ Failed to load</span>
+                </div>
+                <div class="media-item-info">
+                    <div class="media-item-type">VARIANT</div>
+                    <div class="media-item-url">${variant.label}</div>
+                </div>
+                <div class="media-item-actions">
+                    <button onclick="mediaManager.copyMediaUrl('${variant.url}')" title="Copy URL">📋</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async saveVariants() {
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        const inputs = document.querySelectorAll('#variantInputs input[data-variant-id]');
+        const variantUpdates = Array.from(inputs).map(input => ({
+            variantId: input.dataset.variantId,
+            imageUrl: input.value.trim()
+        }));
+
+        this.showLoading(true);
+
+        try {
+            const response = await this.apiCall('PUT', '/update-variants', {
+                variantUpdates: variantUpdates
+            });
+
+            if (response.success) {
+                this.showNotification('success', `Variants updated: ${response.summary.successful} successful, ${response.summary.failed} failed`);
+            } else {
+                throw new Error(response.error || 'Save failed');
+            }
+        } catch (error) {
+            console.error('Save variants error:', error);
+            this.showNotification('error', `Save failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    async deleteSingleMedia(mediaUrl) {
+        if (!confirm('Are you sure you want to delete this exported media URL?')) {
+            return;
+        }
+
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        this.showLoading(true);
+
+        try {
+            const response = await this.apiCall('DELETE', '/delete-media', {
+                productId: this.currentMainStoreProduct.id,
+                mediaUrl: mediaUrl
+            });
+
+            if (response.success) {
+                this.showNotification('success', 'Exported media URL deleted successfully!');
+                // Remove the media item from UI immediately
+                const mediaItem = document.querySelector(`[data-media-url="${mediaUrl}"]`);
+                if (mediaItem) {
+                    mediaItem.remove();
+                }
+                // If no media items left, show empty state
+                const remainingItems = document.querySelectorAll('#currentMediaGrid .media-item');
+                if (remainingItems.length === 0) {
+                    document.getElementById('currentMediaGrid').innerHTML = `
+                        <div class="empty-state">
+                            <h3>No exported media URLs found</h3>
+                            <p>Export some media first</p>
+                        </div>
+                    `;
+                }
+            } else {
+                throw new Error(response.error || 'Delete failed');
+            }
+        } catch (error) {
+            console.error('Delete media error:', error);
+            this.showNotification('error', `Delete failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+ 
+async deleteAllDefaultImages() {
+    if (!confirm('Are you sure you want to delete ALL default product images? This action cannot be undone.')) {
+        return;
+    }
+
+    if (!this.isConnected) {
+        this.showNotification('error', 'Please configure and test API connection first');
+        return;
+    }
+
+    if (!this.currentMainStoreProduct || !this.currentMainStoreProduct.images || this.currentMainStoreProduct.images.length === 0) {
+        this.showNotification('warning', 'No default images found to delete');
+        return;
+    }
+
+    this.showLoading(true);
+
+    try {
+        // Fetch the current product images to ensure they are up-to-date
+        const productResponse = await this.apiCall('GET', `/products/${this.currentMainStoreProduct.id}`);
+        const currentImages = productResponse.product.images;
+
+        if (!currentImages || currentImages.length === 0) {
+            this.showNotification('warning', 'No images found to delete');
+            this.showLoading(false);
+            return;
+        }
+
+        // Delete each image one by one with error handling
+        let successCount = 0;
+        let errorCount = 0;
+
+        for (const image of currentImages) {
+            try {
+                await this.apiCall('DELETE', '/delete-product-media', {
+                    productId: this.currentMainStoreProduct.id,
+                    imageId: image.id
+                });
+                successCount++;
+            } catch (error) {
+                console.warn(`Failed to delete image ID ${image.id}: ${error.message}`);
+                errorCount++;
+            }
+        }
+        
+        // Get updated product after deletions
+        const updatedProductResponse = await this.apiCall('GET', `/products/${this.currentMainStoreProduct.id}`);
+        this.currentMainStoreProduct = updatedProductResponse.product;
+        
+        if (successCount > 0) {
+            this.showNotification('success', `Successfully deleted ${successCount} images${errorCount > 0 ? `, ${errorCount} failed` : ''}!`);
+        } else {
+            this.showNotification('warning', 'No images were deleted');
+        }
+        
+        this.displayDefaultMedia();
+    } catch (error) {
+        console.error('Delete all default images error:', error);
+        this.showNotification('error', `Failed to delete default images: ${error.message}`);
+    } finally {
+        this.showLoading(false);
+    }
+}
+
+
+
+    async deleteAllMetafieldMedia() {
+        if (!confirm('Are you sure you want to delete ALL exported media URLs? This action cannot be undone.')) {
+            return;
+        }
+
+        if (!this.isConnected) {
+            this.showNotification('error', 'Please configure and test API connection first');
+            return;
+        }
+
+        this.showLoading(true);
+
+        try {
+            const response = await this.apiCall('DELETE', '/delete-media', {
+                productId: this.currentMainStoreProduct.id,
+                deleteAll: true
+            });
+
+            if (response.success) {
+                this.showNotification('success', 'All exported media URLs deleted successfully!');
+                // Clear the exported URLs UI
+                document.getElementById('currentMediaGrid').innerHTML = `
+                    <div class="empty-state">
+                        <h3>No exported media URLs found</h3>
+                        <p>Export some media first</p>
+                    </div>
+                `;
+                // Update the product data if needed
+                if (response.product) {
+                    this.currentMainStoreProduct = response.product;
+                }
+            } else {
+                throw new Error(response.error || 'Delete failed');
+            }
+        } catch (error) {
+            console.error('Delete all media error:', error);
+            this.showNotification('error', `Delete failed: ${error.message}`);
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+   
+ 
+
+
+    async apiCall(method, endpoint, data = null) {
+        if (!this.config.apiBaseUrl || !this.config.apiKey) {
+            throw new Error('API configuration missing');
+        }
+
+        const url = `${this.config.apiBaseUrl}${endpoint}`;
+        
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-API-Key': this.config.apiKey
+            },
+            timeout: 30000
+        };
+
+        if (data && (method === 'POST' || method === 'PUT' || method === 'DELETE')) {
+            options.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(url, options);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText || response.statusText}`);
+        }
+
+        return await response.json();
+    }
+
+    showLoading(show) {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = show ? 'flex' : 'none';
+    }
+
+    showNotification(type, message) {
+        const container = document.getElementById('notifications');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            ${message}
+            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+        `;
+        
+        container.appendChild(notification);
+
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 5000);
+
+        notification.addEventListener('click', () => {
+            notification.remove();
+        });
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    window.mediaManager = new MediaManager();
+});
+</script>
+</div>
+
+
+{% else %}
+    <div class="container">
+        <div class="header">
+            <h1>🚫 Access Denied</h1>
+            <p>You don't have permission to access this page. Please contact an administrator to get the 'approved_staff' tag added to your customer account.</p>
+        </div>
+    </div>
+{% endif %}
+
+
+ 
